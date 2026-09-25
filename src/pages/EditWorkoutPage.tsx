@@ -12,14 +12,42 @@ import type { ExerciseType } from '@/types';
 // Helper: format seconds as HH:MM:SS or MM:SS
 // =============================================================================
 
-function formatDuration(totalSeconds: number): string {
+/**
+ * Convert an ISO timestamp to a value usable by <input type="datetime-local">
+ * (local time, "YYYY-MM-DDTHH:MM").
+ */
+function isoToDatetimeLocal(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Convert a <input type="datetime-local"> value (local time) back to an ISO string. */
+function datetimeLocalToIso(value: string): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString();
+}
+
+/** Convert seconds to an "HH:MM:SS" string for <input type="time" step="1">. */
+function secondsToHHMMSS(totalSeconds: number): string {
   const h = Math.floor(totalSeconds / 3600);
   const m = Math.floor((totalSeconds % 3600) / 60);
   const s = totalSeconds % 60;
-  if (h > 0) {
-    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+/** Parse an "HH:MM" or "HH:MM:SS" string into total seconds. */
+function hhmmssToSeconds(value: string): number {
+  const parts = value.split(':');
+  if (parts.length < 2) return 0;
+  const h = parseInt(parts[0], 10) || 0;
+  const m = parseInt(parts[1], 10) || 0;
+  const s = parts.length >= 3 ? parseInt(parts[2], 10) || 0 : 0;
+  return h * 3600 + m * 60 + s;
 }
 
 // =============================================================================
@@ -80,6 +108,8 @@ export default function EditWorkoutPage() {
     isDirty,
     isLoading: stateLoading,
     updateWorkoutName,
+    updateStartedAt,
+    updateDurationSeconds,
     addExercise,
     removeExercise,
     reorderExercises,
@@ -93,14 +123,6 @@ export default function EditWorkoutPage() {
   const [discardOpen, setDiscardOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-
-  // Compute static duration from started_at and completed_at
-  const staticDuration = (() => {
-    if (!workout?.started_at || !workout?.completed_at) return null;
-    const start = new Date(workout.started_at).getTime();
-    const end = new Date(workout.completed_at).getTime();
-    return Math.max(0, Math.floor((end - start) / 1000));
-  })();
 
   // Back button handler
   const handleBack = useCallback(() => {
@@ -234,19 +256,40 @@ export default function EditWorkoutPage() {
               className="w-full truncate rounded-lg border border-transparent bg-transparent px-2 py-1 text-center text-lg font-bold text-gray-100 placeholder:text-gray-500 hover:border-gray-700 focus:border-indigo-500 focus:bg-gray-800 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
               placeholder="Workout name"
             />
-            {/* Static duration */}
-            {staticDuration !== null && (
-              <div className="mt-0.5 text-center">
-                <p className="text-sm font-mono text-indigo-400">{formatDuration(staticDuration)}</p>
-                <p className="text-[10px] text-gray-500">Original duration</p>
-              </div>
-            )}
           </div>
 
           {/* Right spacer */}
           <div className="h-10 w-10" />
         </div>
       </header>
+
+      {/* Editable start time & duration */}
+      <div className="px-4 pt-4">
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-gray-400">Start</span>
+            <input
+              type="datetime-local"
+              value={isoToDatetimeLocal(editState.startedAt)}
+              onChange={(e) => {
+                const iso = datetimeLocalToIso(e.target.value);
+                if (iso) updateStartedAt(iso);
+              }}
+              className="h-10 rounded-lg border border-gray-700 bg-gray-900 px-3 text-sm text-gray-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-gray-400">Duration</span>
+            <input
+              type="time"
+              step="1"
+              value={secondsToHHMMSS(editState.elapsedSeconds)}
+              onChange={(e) => updateDurationSeconds(hhmmssToSeconds(e.target.value))}
+              className="h-10 rounded-lg border border-gray-700 bg-gray-900 px-3 text-center text-sm font-mono text-indigo-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+            />
+          </label>
+        </div>
+      </div>
 
       {/* Exercise list */}
       <div className="flex-1 space-y-4 px-4 pt-4">

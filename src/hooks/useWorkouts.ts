@@ -211,6 +211,8 @@ export interface AddSetPayload {
 export interface UpdateWorkoutPayload {
   workoutId: string;
   name?: string;
+  startedAt?: string;
+  completedAt?: string | null;
   durationSeconds?: number | null;
   sets?: UpdateSetPayload[];
   deleteSets?: string[];
@@ -237,6 +239,28 @@ export function useUpdateWorkout() {
         const { error } = await supabase
           .from('workouts')
           .update({ name: payload.name })
+          .eq('id', payload.workoutId)
+          .eq('user_id', user.id);
+
+        if (error) throw error;
+      }
+
+      // Update workout start time if provided
+      if (payload.startedAt !== undefined) {
+        const { error } = await supabase
+          .from('workouts')
+          .update({ started_at: payload.startedAt })
+          .eq('id', payload.workoutId)
+          .eq('user_id', user.id);
+
+        if (error) throw error;
+      }
+
+      // Update workout completed time if provided
+      if (payload.completedAt !== undefined) {
+        const { error } = await supabase
+          .from('workouts')
+          .update({ completed_at: payload.completedAt })
           .eq('id', payload.workoutId)
           .eq('user_id', user.id);
 

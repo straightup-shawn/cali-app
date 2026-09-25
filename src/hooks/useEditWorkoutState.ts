@@ -55,13 +55,26 @@ function workoutToEditState(workout: WorkoutWithExercises): ActiveWorkout {
     }
   );
 
+  // Derive duration: prefer stored duration_seconds, else compute from timestamps.
+  const derivedDuration = (() => {
+    if (workout.duration_seconds !== null && workout.duration_seconds !== undefined) {
+      return workout.duration_seconds;
+    }
+    if (workout.started_at && workout.completed_at) {
+      const start = new Date(workout.started_at).getTime();
+      const end = new Date(workout.completed_at).getTime();
+      return Math.max(0, Math.floor((end - start) / 1000));
+    }
+    return null;
+  })();
+
   return {
     id: workout.id,
     routineId: workout.routine_id ?? null,
     name: workout.name,
     startedAt: workout.started_at,
     isPaused: false,
-    elapsedSeconds: 0,
+    elapsedSeconds: derivedDuration ?? 0,
     exercises,
   };
 }
@@ -95,6 +108,8 @@ export interface UseEditWorkoutStateReturn {
   isLoading: boolean;
 
   updateWorkoutName: (name: string) => void;
+  updateStartedAt: (startedAt: string) => void;
+  updateDurationSeconds: (durationSeconds: number) => void;
   addExercise: (exercise: { id: string; name: string; exerciseType: ExerciseType }) => void;
   removeExercise: (exerciseId: string) => void;
   reorderExercises: (fromIndex: number, toIndex: number) => void;
@@ -140,6 +155,20 @@ export function useEditWorkoutState(
     setEditState((prev) => {
       if (!prev) return prev;
       return { ...prev, name };
+    });
+  }, []);
+
+  const updateStartedAt = useCallback((startedAt: string) => {
+    setEditState((prev) => {
+      if (!prev) return prev;
+      return { ...prev, startedAt };
+    });
+  }, []);
+
+  const updateDurationSeconds = useCallback((durationSeconds: number) => {
+    setEditState((prev) => {
+      if (!prev) return prev;
+      return { ...prev, elapsedSeconds: Math.max(0, durationSeconds) };
     });
   }, []);
 
@@ -277,6 +306,27 @@ export function useEditWorkoutState(
       payload.name = editState.name;
     }
 
+    // Start time change
+    const startChanged = editState.startedAt !== original.startedAt;
+    // Duration change (stored in elapsedSeconds while editing)
+    const durationChanged = editState.elapsedSeconds !== original.elapsedSeconds;
+
+    if (startChanged) {
+      payload.startedAt = editState.startedAt;
+    }
+    if (durationChanged) {
+      payload.durationSeconds = editState.elapsedSeconds > 0 ? editState.elapsedSeconds : null;
+    }
+    // Recompute completed_at whenever start or duration changed, so the stored
+    // timestamps stay consistent with the edited duration.
+    if (startChanged || durationChanged) {
+      const startMs = new Date(editState.startedAt).getTime();
+      if (!Number.isNaN(startMs)) {
+        const durationSec = editState.elapsedSeconds > 0 ? editState.elapsedSeconds : 0;
+        payload.completedAt = new Date(startMs + durationSec * 1000).toISOString();
+      }
+    }
+
     // Build lookup maps for original exercises/sets
     const originalExerciseIds = new Set(original.exercises.map((e) => e.id));
     const editExerciseIds = new Set(editState.exercises.map((e) => e.id));
@@ -371,6 +421,8 @@ export function useEditWorkoutState(
     isDirty,
     isLoading,
     updateWorkoutName,
+    updateStartedAt,
+    updateDurationSeconds,
     addExercise,
     removeExercise,
     reorderExercises,
