@@ -582,13 +582,17 @@ input:focus, select:focus, textarea:focus {
 .light-mode .bg-amber-600.text-white,
 .light-mode .bg-amber-600 .text-white { color: white !important; }
 
-/* Light mode: input fields — force readable text over any class */
+/* Light mode: input fields — force readable text and visible background over any class */
 .light-mode input,
 .light-mode input.text-white,
 .light-mode select,
 .light-mode select.text-white,
 .light-mode textarea,
-.light-mode textarea.text-white { color: var(--text-primary) !important; }
+.light-mode textarea.text-white {
+  color: var(--text-primary) !important;
+  background-color: #ffffff !important;
+  border-color: #d1d5db !important;
+}
 .light-mode select option { color: #111827 !important; background-color: #ffffff !important; }
 
 /* Light mode: text-emerald and text-yellow for timer */
