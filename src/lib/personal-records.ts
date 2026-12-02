@@ -85,7 +85,7 @@ export function detectPersonalRecords(
     }
 
     // Max weight (weighted exercises)
-    if (exercise.exerciseType === 'weighted') {
+    if (['weighted', 'weighted_duration'].includes(exercise.exerciseType)) {
       const weightValues = completedSets
         .map((s) => s.weightKg ?? 0)
         .filter((w) => w > 0);
@@ -124,8 +124,8 @@ export function detectPersonalRecords(
       }
     }
 
-    // Longest hold (duration, static_hold)
-    if (['duration', 'static_hold'].includes(exercise.exerciseType)) {
+    // Longest hold (duration, static_hold, weighted_duration)
+    if (['duration', 'static_hold', 'weighted_duration'].includes(exercise.exerciseType)) {
       const durationValues = completedSets
         .map((s) => s.durationSeconds ?? 0)
         .filter((d) => d > 0);

@@ -8,7 +8,7 @@ import type { ExerciseType } from '@/types';
 
 interface ExerciseDurationTimerProps {
   /** The exercise type — determines timer behavior (countup for static_hold, configurable for duration) */
-  exerciseType: Extract<ExerciseType, 'duration' | 'static_hold'>;
+  exerciseType: Extract<ExerciseType, 'duration' | 'static_hold' | 'weighted_duration'>;
   /** Target duration in seconds (used as countdown start for duration exercises) */
   targetDurationSeconds?: number | null;
   /** Callback fired when the timer stops, providing the elapsed/remaining seconds */

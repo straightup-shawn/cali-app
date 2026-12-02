@@ -168,6 +168,7 @@ export function getDefaultFractionByType(exerciseType: string): number {
     case 'assisted': return 0.65;
     case 'duration': return 0.50;
     case 'static_hold': return 0.55;
+    case 'weighted_duration': return 0.50;
     default: return 0;
   }
 }

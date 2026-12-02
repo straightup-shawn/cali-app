@@ -69,6 +69,7 @@ export const TYPE_LABELS: Record<ExerciseType, string> = {
   distance: 'Distance',
   rounds: 'Rounds',
   calories: 'Calories',
+  weighted_duration: 'Weighted Duration',
 };
 
 export const TYPE_COLORS: Record<ExerciseType, string> = {
@@ -80,6 +81,7 @@ export const TYPE_COLORS: Record<ExerciseType, string> = {
   distance: 'bg-cyan-900/50 text-cyan-300',
   rounds: 'bg-yellow-900/50 text-yellow-300',
   calories: 'bg-pink-900/50 text-pink-300',
+  weighted_duration: 'bg-teal-900/50 text-teal-300',
 };
 
 export const REST_DURATION_OPTIONS = [30, 60, 90, 120, 150, 180, 240, 300] as const;
@@ -111,8 +113,8 @@ function SetRow({ set, exerciseType, exerciseId, previousSet, isPR, mode, weight
   const swipingRef = useRef(false);
 
   const showReps = ['bodyweight', 'weighted', 'assisted'].includes(exerciseType);
-  const showWeight = ['weighted', 'assisted'].includes(exerciseType);
-  const showDuration = ['duration', 'static_hold', 'distance', 'rounds', 'calories'].includes(exerciseType);
+  const showWeight = ['weighted', 'assisted', 'weighted_duration'].includes(exerciseType);
+  const showDuration = ['duration', 'static_hold', 'distance', 'rounds', 'calories', 'weighted_duration'].includes(exerciseType);
   const showDistance = exerciseType === 'distance';
   const showRounds = exerciseType === 'rounds';
   const showCalories = exerciseType === 'calories';
@@ -513,9 +515,9 @@ export default function ExerciseSection({ exercise, index, total, mode, onUpdate
 
           // Find the single best set ID in this session that qualifies as PR
           let prSetId: string | null = null;
-          const showDuration = ['duration', 'static_hold', 'distance', 'rounds', 'calories'].includes(exercise.exerciseType);
+          const showDuration = ['duration', 'static_hold', 'distance', 'rounds', 'calories', 'weighted_duration'].includes(exercise.exerciseType);
           const showReps = ['bodyweight', 'weighted', 'assisted'].includes(exercise.exerciseType);
-          const showWeight = ['weighted', 'assisted'].includes(exercise.exerciseType);
+          const showWeight = ['weighted', 'assisted', 'weighted_duration'].includes(exercise.exerciseType);
 
           if (showDuration && bestPrevDuration > 0) {
             let bestVal = bestPrevDuration;

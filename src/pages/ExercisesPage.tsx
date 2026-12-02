@@ -29,6 +29,7 @@ const EXERCISE_TYPES: ExerciseType[] = [
   'distance',
   'rounds',
   'calories',
+  'weighted_duration',
 ];
 
 const TYPE_LABELS: Record<ExerciseType, string> = {
@@ -40,6 +41,7 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
   distance: 'Distance',
   rounds: 'Rounds',
   calories: 'Calories',
+  weighted_duration: 'Weighted Duration',
 };
 
 function useDebounce(value: string, delay: number): string {

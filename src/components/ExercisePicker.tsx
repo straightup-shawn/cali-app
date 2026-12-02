@@ -23,6 +23,7 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
   distance: 'Distance',
   rounds: 'Rounds',
   calories: 'Calories',
+  weighted_duration: 'Weighted Duration',
 };
 
 const TYPE_COLORS: Record<ExerciseType, string> = {
@@ -34,9 +35,10 @@ const TYPE_COLORS: Record<ExerciseType, string> = {
   distance: 'bg-cyan-900/50 text-cyan-300',
   rounds: 'bg-yellow-900/50 text-yellow-300',
   calories: 'bg-pink-900/50 text-pink-300',
+  weighted_duration: 'bg-teal-900/50 text-teal-300',
 };
 
-const EXERCISE_TYPES: ExerciseType[] = ['bodyweight', 'weighted', 'assisted', 'duration', 'static_hold', 'distance', 'rounds', 'calories'];
+const EXERCISE_TYPES: ExerciseType[] = ['bodyweight', 'weighted', 'assisted', 'duration', 'static_hold', 'distance', 'rounds', 'calories', 'weighted_duration'];
 
 function useDebounce(value: string, delay: number): string {
   const [debouncedValue, setDebouncedValue] = useState(value);

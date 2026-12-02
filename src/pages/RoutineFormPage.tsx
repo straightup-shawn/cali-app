@@ -51,11 +51,11 @@ function needsReps(type: ExerciseType): boolean {
 }
 
 function needsWeight(type: ExerciseType): boolean {
-  return type === 'weighted';
+  return type === 'weighted' || type === 'weighted_duration';
 }
 
 function needsDuration(type: ExerciseType): boolean {
-  return type === 'duration' || type === 'static_hold';
+  return type === 'duration' || type === 'static_hold' || type === 'weighted_duration';
 }
 
 let keyCounter = 0;
@@ -520,6 +520,7 @@ const TYPE_BADGE_COLORS: Record<ExerciseType, string> = {
   distance: 'bg-cyan-900/50 text-cyan-300',
   rounds: 'bg-yellow-900/50 text-yellow-300',
   calories: 'bg-pink-900/50 text-pink-300',
+  weighted_duration: 'bg-teal-900/50 text-teal-300',
 };
 
 const TYPE_BADGE_LABELS: Record<ExerciseType, string> = {
@@ -531,6 +532,7 @@ const TYPE_BADGE_LABELS: Record<ExerciseType, string> = {
   distance: 'Distance',
   rounds: 'Rounds',
   calories: 'Calories',
+  weighted_duration: 'Weighted Duration',
 };
 
 function ExerciseListItem({

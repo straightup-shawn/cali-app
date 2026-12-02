@@ -32,6 +32,7 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
   distance: 'Distance',
   rounds: 'Rounds',
   calories: 'Calories',
+  weighted_duration: 'Weighted Duration',
 };
 
 const TYPE_COLORS: Record<ExerciseType, string> = {
@@ -43,6 +44,7 @@ const TYPE_COLORS: Record<ExerciseType, string> = {
   distance: 'bg-cyan-900/50 text-cyan-300',
   rounds: 'bg-yellow-900/50 text-yellow-300',
   calories: 'bg-pink-900/50 text-pink-300',
+  weighted_duration: 'bg-teal-900/50 text-teal-300',
 };
 
 // =============================================================================
@@ -193,8 +195,8 @@ interface SetRowDisplayProps {
 
 function SetRowDisplay({ set, exerciseType, isPR, formatWeight }: SetRowDisplayProps) {
   const showReps = ['bodyweight', 'weighted', 'assisted'].includes(exerciseType);
-  const showWeight = ['weighted', 'assisted'].includes(exerciseType);
-  const showDuration = ['duration', 'static_hold'].includes(exerciseType);
+  const showWeight = ['weighted', 'assisted', 'weighted_duration'].includes(exerciseType);
+  const showDuration = ['duration', 'static_hold', 'weighted_duration'].includes(exerciseType);
 
   return (
     <div
@@ -271,8 +273,8 @@ interface SetRowEditProps {
 
 function SetRowEdit({ set, exerciseType, editValues, onUpdate, onDelete, isDeleted }: SetRowEditProps) {
   const showReps = ['bodyweight', 'weighted', 'assisted'].includes(exerciseType);
-  const showWeight = ['weighted', 'assisted'].includes(exerciseType);
-  const showDuration = ['duration', 'static_hold'].includes(exerciseType);
+  const showWeight = ['weighted', 'assisted', 'weighted_duration'].includes(exerciseType);
+  const showDuration = ['duration', 'static_hold', 'weighted_duration'].includes(exerciseType);
 
   return (
     <div className={`flex items-center gap-2 rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 ${isDeleted ? 'opacity-50' : ''}`}>
@@ -512,7 +514,7 @@ function ExerciseSummarySection({ exercise, prRecords, formatWeight, isEditing, 
                 </div>
               )}
 
-              {['weighted', 'assisted'].includes(exerciseType) && (
+              {['weighted', 'assisted', 'weighted_duration'].includes(exerciseType) && (
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
@@ -528,7 +530,7 @@ function ExerciseSummarySection({ exercise, prRecords, formatWeight, isEditing, 
                 </div>
               )}
 
-              {['duration', 'static_hold'].includes(exerciseType) && (
+              {['duration', 'static_hold', 'weighted_duration'].includes(exerciseType) && (
                 <div className="flex items-center gap-1">
                   <input
                     type="number"

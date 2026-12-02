@@ -50,6 +50,7 @@ const EXERCISE_TYPES: { value: ExerciseType; label: string }[] = [
   { value: 'distance', label: 'Distance' },
   { value: 'rounds', label: 'Rounds' },
   { value: 'calories', label: 'Calories' },
+  { value: 'weighted_duration', label: 'Weighted Duration' },
 ];
 
 const exerciseFormSchema = z.object({
@@ -58,7 +59,7 @@ const exerciseFormSchema = z.object({
     .min(1, 'Exercise name is required')
     .max(100, 'Name must be 100 characters or less'),
   exercise_type: z.enum(
-    ['bodyweight', 'weighted', 'assisted', 'duration', 'static_hold', 'distance', 'rounds', 'calories'],
+    ['bodyweight', 'weighted', 'assisted', 'duration', 'static_hold', 'distance', 'rounds', 'calories', 'weighted_duration'],
     { message: 'Please select an exercise type' }
   ),
   muscle_groups: z.array(z.string()).optional(),

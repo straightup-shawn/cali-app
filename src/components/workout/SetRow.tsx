@@ -387,6 +387,32 @@ export default function SetRow({
           </div>
         );
 
+      case 'weighted_duration':
+        return (
+          <div className="flex items-end gap-3">
+            <WeightInput
+              value={displayWeightValue}
+              onChange={handleWeightChange}
+              disabled={false}
+              label="Weight"
+              unitLabel={weightLabel}
+            />
+            <DurationInput
+              value={set.durationSeconds}
+              onChange={handleDurationChange}
+              disabled={false}
+            />
+            {!set.completed && (
+              <ExerciseDurationTimer
+                exerciseType="static_hold"
+                targetDurationSeconds={set.durationSeconds}
+                onDurationCapture={handleDurationChange}
+                disabled={false}
+              />
+            )}
+          </div>
+        );
+
       default:
         return null;
     }
