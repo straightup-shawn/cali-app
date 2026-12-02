@@ -582,18 +582,25 @@ input:focus, select:focus, textarea:focus {
 .light-mode .bg-amber-600.text-white,
 .light-mode .bg-amber-600 .text-white { color: white !important; }
 
-/* Light mode: input fields — force readable text and visible background over any class */
+/* Light mode: input fields — force readable text and visible background over any class.
+   -webkit-text-fill-color is required for iOS Safari, which ignores `color` on inputs. */
 .light-mode input,
 .light-mode input.text-white,
 .light-mode select,
 .light-mode select.text-white,
 .light-mode textarea,
 .light-mode textarea.text-white {
-  color: var(--text-primary) !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
   background-color: #ffffff !important;
   border-color: #d1d5db !important;
+  -webkit-appearance: none;
+  opacity: 1 !important;
 }
 .light-mode select option { color: #111827 !important; background-color: #ffffff !important; }
+/* Placeholder text in light mode */
+.light-mode input::placeholder,
+.light-mode textarea::placeholder { color: #9ca3af !important; -webkit-text-fill-color: #9ca3af !important; opacity: 1 !important; }
 
 /* Light mode: text-emerald and text-yellow for timer */
 .light-mode .text-emerald-400 { color: #059669 !important; }
