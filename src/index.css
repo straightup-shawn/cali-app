@@ -583,9 +583,10 @@ input:focus, select:focus, textarea:focus {
 .light-mode .bg-amber-600 .text-white { color: white !important; }
 
 /* Light mode: input fields — force readable text and visible background over any class.
-   -webkit-text-fill-color is required for iOS Safari, which ignores `color` on inputs. */
-.light-mode input,
-.light-mode input.text-white,
+   -webkit-text-fill-color is required for iOS Safari, which ignores `color` on inputs.
+   Excludes range inputs — they use opacity-0 over a gradient div and must stay transparent. */
+.light-mode input:not([type="range"]),
+.light-mode input.text-white:not([type="range"]),
 .light-mode select,
 .light-mode select.text-white,
 .light-mode textarea,
@@ -597,9 +598,14 @@ input:focus, select:focus, textarea:focus {
   -webkit-appearance: none;
   opacity: 1 !important;
 }
+/* Range inputs must stay fully transparent so the gradient div behind them shows */
+.light-mode input[type="range"] {
+  background-color: transparent !important;
+  opacity: 0 !important;
+}
 .light-mode select option { color: #111827 !important; background-color: #ffffff !important; }
 /* Placeholder text in light mode */
-.light-mode input::placeholder,
+.light-mode input:not([type="range"])::placeholder,
 .light-mode textarea::placeholder { color: #9ca3af !important; -webkit-text-fill-color: #9ca3af !important; opacity: 1 !important; }
 
 /* Light mode: text-emerald and text-yellow for timer */
